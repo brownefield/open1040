@@ -1,10 +1,11 @@
 import Link from 'next/link';
 import { getSeasonMode, SEASON_COPY } from '@/lib/season';
+import { SiteHeader } from '@/components/site/SiteHeader';
+import { SiteFooter } from '@/components/site/SiteFooter';
 
 // Re-render daily so the seasonal mode follows the calendar.
 export const revalidate = 86400;
 
-const GITHUB_URL = 'https://github.com/brownefield/open1040';
 const OT_URL = 'https://overtime.taxclarity.io';
 const CONTACT = 'mailto:hello@taxclarity.io';
 
@@ -90,31 +91,6 @@ const JOURNEY: [string, string][] = [
   ['Track', 'Keep your next due dates in view'],
 ];
 
-function HexBadge() {
-  return (
-    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-      <polygon
-        points="18,2 32,10 32,26 18,34 4,26 4,10"
-        fill="#B07F35"
-        stroke="#2A241D"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <text
-        x="18"
-        y="22.5"
-        textAnchor="middle"
-        fontFamily="Source Serif 4, Georgia, serif"
-        fontWeight="700"
-        fontSize="12"
-        fill="#FBF8F1"
-      >
-        TC
-      </text>
-    </svg>
-  );
-}
-
 function ToolCard({ tool }: { tool: Tool }) {
   const live = tool.status === 'Live';
   const inner = (
@@ -162,26 +138,7 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-tc-cream font-body text-tc-ink">
-      {/* HEADER */}
-      <header className="sticky top-0 z-40 border-b-2 border-tc-ink bg-tc-cream/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
-          <Link href="/" className="flex items-center gap-2.5" aria-label="TaxClarity home">
-            <HexBadge />
-            <span className="font-display text-lg font-semibold">TaxClarity</span>
-          </Link>
-          <nav className="flex items-center gap-5">
-            <a
-              href="#preparers"
-              className="hidden text-sm font-medium text-tc-muted hover:text-tc-ink sm:inline"
-            >
-              For preparers
-            </a>
-            <Link href="/prepare" className="tc-pill-primary px-4 py-2 text-sm">
-              Check readiness
-            </Link>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main>
         {/* HERO */}
@@ -333,29 +290,7 @@ export default function Home() {
         </section>
       </main>
 
-      {/* FOOTER */}
-      <footer className="border-t-2 border-tc-ink">
-        <div className="mx-auto flex max-w-5xl flex-col gap-4 px-5 py-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-tc-muted">
-            <span className="font-display font-semibold text-tc-ink">TaxClarity</span> · A
-            Brownefield Holdings project · MIT License
-          </p>
-          <nav className="flex flex-wrap gap-5 text-sm text-tc-muted">
-            <Link href="/prepare" className="hover:text-tc-ink">
-              Tax Readiness
-            </Link>
-            <Link href="/open1040" className="hover:text-tc-ink">
-              Open1040
-            </Link>
-            <a href={OT_URL} className="hover:text-tc-ink">
-              Overtime
-            </a>
-            <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="hover:text-tc-ink">
-              GitHub
-            </a>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
