@@ -410,7 +410,7 @@ export default function PreparePage() {
       qs.push('Were estimated tax payments applied correctly to federal and/or state accounts?');
     }
     if (form.hasGet) {
-      qs.push('Hawaii GET: periodic returns (Form G-45) are required every period, even with $0 income. Have all of this year\'s periods been filed?');
+      qs.push('Hawaii GET: periodic returns (Form G-45) are required every period, even with $0 income, unless total GET for the year is $100 or less. Which applies, and are this year\'s returns filed?');
       qs.push('Hawaii GET: is the annual return (Form G-49) for this year filed or scheduled?');
       qs.push('Should gross income on the GET returns be reconciled with business income on the federal return?');
     }
@@ -438,7 +438,7 @@ export default function PreparePage() {
       }
     });
     if (form.hasGet && (form.getReturnsFiled === 'some' || form.getReturnsFiled === 'none' || form.getReturnsFiled === 'unsure')) {
-      missing.push('Hawaii GET periodic return(s) (G-45) not confirmed filed — file $0 returns for any period with no income');
+      missing.push('Hawaii GET periodic return(s) (G-45) not confirmed filed — $0 returns are required for periods with no income, unless total GET for the year is $100 or less (then only the annual G-49)');
     }
     return missing;
   };
@@ -599,7 +599,7 @@ export default function PreparePage() {
             ]} />
           </div>
           <p style={{ fontSize: '13px', color: '#6B5F52', lineHeight: 1.6, borderLeft: '3px solid #B4694A', paddingLeft: '12px' }}>
-            Good to know: Hawaii expects a GET return for every filing period, even when you earned nothing — a $0 return. Your summary will list your next due dates.
+            Good to know: Hawaii expects a GET return for every filing period, even when you earned nothing — a $0 return. The exception: if your total GET for the year is $100 or less, only the annual G-49 is required. Your summary will list your next due dates.
           </p>
         </Card>
       )}
@@ -857,7 +857,7 @@ export default function PreparePage() {
                     <span>{d.label}</span><strong style={{ whiteSpace: 'nowrap' }}>{formatDue(d.due)}</strong>
                   </div>
                 ))}
-                <p style={{ fontSize: '12px', color: '#8A7E70', marginTop: '0.5rem' }}>A return is due every period, even with $0. Dates on a weekend or holiday may shift — confirm in Hawaii Tax Online.</p>
+                <p style={{ fontSize: '12px', color: '#8A7E70', marginTop: '0.5rem' }}>A G-45 is due every period, even with $0 — unless your total GET for the year is $100 or less, in which case only the G-49 is required. Weekend dates are moved to Monday; holidays may shift too — confirm in Hawaii Tax Online.</p>
               </>
             )}
           </Card>

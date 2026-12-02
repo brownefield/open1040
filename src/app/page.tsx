@@ -30,6 +30,15 @@ const TOOLS: Tool[] = [
     tags: ['Document checklist', 'Missing-item gaps', 'CPA-ready summary'],
   },
   {
+    name: 'GET Due Date Finder',
+    question: 'When is my Hawaii GET due?',
+    body: 'Pick how often you file and see your next G-45 and G-49 due dates — plus how to file when you earned nothing.',
+    href: '/get-due-dates',
+    status: 'Live',
+    bar: 'bg-tc-clay',
+    tags: ['Hawaii', 'General Excise Tax', '$0 returns'],
+  },
+  {
     name: 'What changed for 2026 taxes',
     question: 'Does any of it affect you?',
     body: 'Short, interactive explainers on this year’s changes — overtime, tips, senior and car-loan provisions — in plain English.',
