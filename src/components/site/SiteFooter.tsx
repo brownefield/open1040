@@ -18,6 +18,9 @@ export function SiteFooter() {
             <Link href="/prepare" className="hover:text-tc-ink">
               Tax Readiness
             </Link>
+            <Link href="/get-due-dates" className="hover:text-tc-ink">
+              GET Due Dates
+            </Link>
             <Link href="/open1040" className="hover:text-tc-ink">
               Open1040
             </Link>

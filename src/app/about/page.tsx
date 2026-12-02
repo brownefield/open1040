@@ -35,6 +35,10 @@ export default function AboutPage() {
             preparer.
           </li>
           <li>
+            <Link href="/get-due-dates">GET Due Date Finder</Link>: your next Hawaii General Excise
+            Tax due dates, and how to file when you earned nothing.
+          </li>
+          <li>
             <Link href="/open1040">Open1040</Link>: a free, open-source worksheet for simple federal
             returns that tells you plainly when you’re out of scope.
           </li>

@@ -28,7 +28,8 @@ export default function PrivacyPage() {
         <ul>
           <li>We don’t ask you to create an account.</li>
           <li>We don’t save the answers you type into our free tools on our servers.</li>
-          <li>We don’t use advertising, analytics scripts or tracking cookies.</li>
+          <li>We don’t use advertising or tracking cookies.</li>
+          <li>We may count page visits with a cookieless counter that never sees what you type.</li>
           <li>We don’t sell or share your information.</li>
         </ul>
       </InfoCard>
@@ -60,6 +61,13 @@ export default function PrivacyPage() {
             page can show them. It doesn’t send anything to the preparer or to us.
           </li>
         </ul>
+      </InfoSection>
+
+      <InfoSection title="GET Due Date Finder">
+        <p>
+          The GET Due Date Finder works out your due dates in your browser. It doesn’t save your
+          choices or send them to us.
+        </p>
       </InfoSection>
 
       <InfoSection title="Open1040">
@@ -99,6 +107,15 @@ export default function PrivacyPage() {
           technical details of each visit, such as your IP address, browser type and the page you
           asked for, to keep the site secure and running. These records don’t include the answers
           you type into the tools.
+        </p>
+      </InfoSection>
+
+      <InfoSection title="Visit counts">
+        <p>
+          To learn which pages people find useful, we may count visits with Vercel Web Analytics. It
+          records things like the page you opened, the site that sent you, and your browser, device
+          type and country. It doesn’t use cookies, it doesn’t follow you to other sites, and it
+          never sees the answers you type into the tools.
         </p>
       </InfoSection>
 

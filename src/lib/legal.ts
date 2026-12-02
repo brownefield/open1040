@@ -14,5 +14,5 @@ export const SITE_LEGAL = {
   /** State whose laws govern the Terms. Confirm. */
   governingState: 'Hawaii',
   /** Shown as "Last updated" on Privacy and Terms. Change whenever the text changes. */
-  lastUpdated: 'November 24, 2026',
+  lastUpdated: 'December 2, 2026',
 } as const;
