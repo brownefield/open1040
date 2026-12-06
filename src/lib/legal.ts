@@ -2,16 +2,16 @@
 // TaxClarity — legal and contact details used on the
 // Privacy, Terms and About pages.
 //
-// TODO(owner): confirm each value before these pages go live.
+// Values confirmed by the owner on Dec 6, 2026.
 // These drafts are plain-language starting points, not legal review.
 // ============================================================
 
 export const SITE_LEGAL = {
-  /** Legal name of the business that runs TaxClarity. Confirm the exact registered name. */
+  /** Legal name of the business that runs TaxClarity. */
   entityName: 'Brownefield Holdings LLC',
-  /** Public contact address. Taken from the existing homepage; confirm it is monitored. */
+  /** Public contact address. */
   contactEmail: 'hello@taxclarity.io',
-  /** State whose laws govern the Terms. Confirm. */
+  /** State whose laws govern the Terms. */
   governingState: 'Hawaii',
   /** Shown as "Last updated" on Privacy and Terms. Change whenever the text changes. */
   lastUpdated: 'December 2, 2026',
