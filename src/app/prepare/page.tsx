@@ -1025,7 +1025,10 @@ export default function PreparePage() {
           )}
         </div>
         <p className="no-print" style={{ fontSize: '12px', color: '#8A7E70', textAlign: 'center', marginTop: '1.25rem' }}>
-          Your answers are saved only in this browser. TaxClarity doesn&apos;t store them.
+          Your answers are saved only in this browser. TaxClarity doesn&apos;t store them.{' '}
+          <a href="/privacy" style={{ color: '#6B5F52', textDecoration: 'underline' }}>Privacy</a>
+          {' · '}
+          <a href="/terms" style={{ color: '#6B5F52', textDecoration: 'underline' }}>Terms</a>
         </p>
       </div>
     </div>

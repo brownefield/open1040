@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Finder from './Finder';
+import { SiteHeader } from '@/components/site/SiteHeader';
+import { SiteFooter } from '@/components/site/SiteFooter';
 
 export const metadata: Metadata = {
   title: 'Hawaii GET Due Date Finder — When Is My General Excise Tax Due?',
@@ -37,31 +39,6 @@ const jsonLd = {
   })),
 };
 
-function HexBadge() {
-  return (
-    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-      <polygon
-        points="18,2 32,10 32,26 18,34 4,26 4,10"
-        fill="#B07F35"
-        stroke="#2A241D"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-      <text
-        x="18"
-        y="22.5"
-        textAnchor="middle"
-        fontFamily="Source Serif 4, Georgia, serif"
-        fontWeight="700"
-        fontSize="12"
-        fill="#FBF8F1"
-      >
-        TC
-      </text>
-    </svg>
-  );
-}
-
 export default function GetDueDatesPage() {
   return (
     <div className="min-h-screen bg-tc-cream font-body text-tc-ink">
@@ -70,17 +47,7 @@ export default function GetDueDatesPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <header className="sticky top-0 z-40 border-b-2 border-tc-ink bg-tc-cream/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5">
-          <Link href="/" className="flex items-center gap-2.5" aria-label="TaxClarity home">
-            <HexBadge />
-            <span className="font-display text-lg font-semibold">TaxClarity</span>
-          </Link>
-          <Link href="/prepare" className="tc-pill-primary px-4 py-2 text-sm">
-            Check readiness
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="mx-auto max-w-3xl px-5 pb-20 pt-12 sm:pt-16">
         <p className="tc-label">Free tool · Hawaii General Excise Tax</p>
@@ -179,22 +146,7 @@ export default function GetDueDatesPage() {
         </div>
       </main>
 
-      <footer className="border-t-2 border-tc-ink">
-        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-tc-muted">
-          <p>
-            <span className="font-display font-semibold text-tc-ink">TaxClarity</span> · A
-            Brownefield Holdings project
-          </p>
-          <nav className="flex gap-5">
-            <Link href="/" className="hover:text-tc-ink">
-              Home
-            </Link>
-            <Link href="/prepare" className="hover:text-tc-ink">
-              Tax Readiness
-            </Link>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
