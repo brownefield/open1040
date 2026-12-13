@@ -93,6 +93,63 @@ export function computeTaxByBrackets(
 }
 
 /**
+ * The IRS requires the Tax Table, not the bracket formula, when taxable income
+ * is under $100,000 (Form 1040 instructions, line 16). $100,000 or more uses
+ * the Tax Computation Worksheet, which is the bracket formula.
+ */
+export const TAX_TABLE_LIMIT = 100_000;
+
+export type TaxMethod = 'tax_table' | 'tax_computation_worksheet';
+
+/**
+ * The Tax Table row a taxable income falls in: [at least, but less than].
+ * Rows are $0-5, $5-15, $15-25, then $25 wide up to $3,000, then $50 wide.
+ */
+export function taxTableRow(taxableIncome: number): [number, number] {
+  const ti = Math.max(0, taxableIncome);
+  if (ti < 5) return [0, 5];
+  if (ti < 15) return [5, 15];
+  if (ti < 25) return [15, 25];
+  const width = ti < 3_000 ? 25 : 50;
+  const low = Math.floor(ti / width) * width;
+  return [low, low + width];
+}
+
+/**
+ * Tax from the 2025 IRS Tax Table. The IRS builds each row by applying the
+ * rates to the middle of the row and rounding to the nearest dollar
+ * (50 cents rounds up), so the result is a whole dollar and can differ from
+ * the bracket formula by a few dollars.
+ *
+ * Checked against printed rows in IRS Publication 1040 (2025):
+ *   $24,250-24,300 single = $2,675;  $11,900-11,950 = $1,193;  $3,000-3,050 = $303
+ */
+export function computeTaxFromTable(taxableIncome: number, filingStatus: FilingStatus): number {
+  const [low, high] = taxTableRow(taxableIncome);
+  if (low === 0) return 0; // the first row ($0-5) is printed as 0
+  const midpoint = (low + high) / 2;
+  const { total } = computeTaxByBrackets(midpoint, filingStatus);
+  return Math.floor(total + 0.5);
+}
+
+/** Line 16: Tax Table under $100,000, Tax Computation Worksheet at or above. */
+export function computeTax(
+  taxableIncome: number,
+  filingStatus: FilingStatus
+): { total: number; method: TaxMethod; brackets: TaxBracketResult[]; tableRow: [number, number] | null } {
+  const { total: bracketTotal, brackets } = computeTaxByBrackets(taxableIncome, filingStatus);
+  if (Math.max(0, taxableIncome) < TAX_TABLE_LIMIT) {
+    return {
+      total: computeTaxFromTable(taxableIncome, filingStatus),
+      method: 'tax_table',
+      brackets,
+      tableRow: taxTableRow(taxableIncome),
+    };
+  }
+  return { total: bracketTotal, method: 'tax_computation_worksheet', brackets, tableRow: null };
+}
+
+/**
  * Full calculation pipeline for a normalized return.
  */
 export function calculate2025(data: NormalizedReturnData): CalculationResult {
@@ -128,7 +185,7 @@ export function calculate2025(data: NormalizedReturnData): CalculationResult {
   });
 
   // Step 4: Tax by brackets
-  const { total: totalTax, brackets: taxByBracket } = computeTaxByBrackets(
+  const { total: totalTax, brackets: taxByBracket, method: taxMethod, tableRow } = computeTax(
     taxableIncome,
     data.filingStatus
   );
@@ -148,9 +205,16 @@ export function calculate2025(data: NormalizedReturnData): CalculationResult {
 
   steps.push({
     label: 'Total Federal Tax',
-    formula: 'Sum of tax from all brackets',
-    inputs: { bracketCount: taxByBracket.length },
+    formula:
+      taxMethod === 'tax_table'
+        ? `IRS ${FILING_YEAR} Tax Table, row $${tableRow![0].toLocaleString()} to $${tableRow![1].toLocaleString()}`
+        : 'Tax Computation Worksheet (sum of tax from all brackets)',
+    inputs: { bracketCount: taxByBracket.length, method: taxMethod },
     result: totalTax,
+    notes:
+      taxMethod === 'tax_table'
+        ? 'The IRS requires the Tax Table under $100,000 of taxable income. It can differ from the bracket amounts above by a few dollars.'
+        : undefined,
   });
 
   // Step 5: Refund or Amount Owed
@@ -183,6 +247,7 @@ export function calculate2025(data: NormalizedReturnData): CalculationResult {
     standardDeduction,
     taxableIncome,
     taxByBracket,
+    taxMethod,
     totalTax,
     totalWithheld: data.totalFederalWithheld,
     refundOrOwed,
