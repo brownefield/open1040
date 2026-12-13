@@ -50,13 +50,13 @@ const TOOLS: Tool[] = [
   },
   {
     name: 'Overtime Clarity',
-    question: 'What does overtime really net you?',
-    body: 'Enter your rate and hours and see what you actually take home after taxes.',
+    question: 'How much of your overtime is deductible?',
+    body: 'Enter your overtime pay and see an estimate of the new federal overtime deduction. It estimates the deduction, not your take-home pay.',
     href: OT_URL,
     external: true,
     status: 'Live',
     bar: 'bg-tc-sage',
-    tags: ['Overtime pay', 'Instant results'],
+    tags: ['Overtime deduction', 'Instant estimate'],
   },
   {
     name: 'Open1040',
