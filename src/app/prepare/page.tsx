@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect } from 'react';
 import { nextGetDeadlines, formatDue, type GetFrequency } from '@/lib/hawaiiGet';
+import { has1099KOverlapRisk, buildMailBody, OVERLAP_1099K_WARNING, OVERLAP_1099K_QUESTION } from '@/lib/readiness';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -353,7 +354,8 @@ export default function PreparePage() {
       num(p.mgmtFees) + num(p.depreciation), 0);
     const netRental = Math.max(0, totalRentalIncome - totalRentalExpenses);
     const grossIncome = totalW2 + total1099 + netRental + num(form.investmentIncome) + num(form.otherIncome);
-    return { totalW2, total1099, totalRentalIncome, netRental, grossIncome };
+    const overlap1099K = form.has1099 && has1099KOverlapRisk(form.entries1099);
+    return { totalW2, total1099, totalRentalIncome, netRental, grossIncome, overlap1099K };
   };
 
   // ── CPA Questions Generator ──────────────────────────────────────────────────
@@ -366,6 +368,8 @@ export default function PreparePage() {
     const hasDepreciation = form.properties.some(p => num(p.depreciation) > 0 || num(p.priorDepreciation) > 0);
     const multiStateW2 = new Set(form.w2s.map(w => w.state).filter(Boolean)).size > 1;
     const multiStateProps = new Set(form.properties.map(p => p.state).filter(Boolean)).size > 1;
+
+    if (form.has1099 && has1099KOverlapRisk(form.entries1099)) qs.push(OVERLAP_1099K_QUESTION);
 
     if (hasRental) {
       qs.push('Should rental property income and expenses be reported on Schedule E?');
@@ -565,6 +569,11 @@ export default function PreparePage() {
               </div>
             </div>
           ))}
+          {has1099KOverlapRisk(form.entries1099) && (
+            <p style={{ background: '#FBF1DC', border: '1px solid #D9B66A', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', color: '#6B4E12', lineHeight: 1.5, marginBottom: '0.75rem' }}>
+              <strong>Check for the same payment twice.</strong> {OVERLAP_1099K_WARNING}
+            </p>
+          )}
           <button onClick={() => set('entries1099', [...form.entries1099, { id: uid(), type: '', payer: '', amount: '', state: '', notes: '' }])}
             style={{ background: 'rgba(200,151,58,0.1)', border: '1px dashed rgba(200,151,58,0.3)', color: '#B07F35', padding: '10px 20px', borderRadius: '999px', fontSize: '14px', cursor: 'pointer', width: '100%' }}>
             + Add 1099 Entry
@@ -747,7 +756,8 @@ export default function PreparePage() {
     if (preparer.name) lines.push(`Prepared for: ${preparer.name}`);
     lines.push('');
     lines.push(`Filing status: ${form.filingStatus || 'not given'} · Primary state: ${form.primaryState || 'not given'} · Dependents: ${form.dependents.length}`);
-    lines.push(`Income reported: W-2 ${fmt(t.totalW2)} · 1099 ${fmt(t.total1099)} · Net rental ${fmt(t.netRental)} · Total ${fmt(t.grossIncome)}`);
+    lines.push(`Amounts entered: W-2 ${fmt(t.totalW2)} · 1099 ${fmt(t.total1099)} · Net rental ${fmt(t.netRental)} · Total ${fmt(t.grossIncome)}`);
+    if (t.overlap1099K) lines.push('Not reconciled: a 1099-K is listed with other 1099s or invoices, so the 1099 total may count the same payment twice.');
     if (form.hasGet) {
       lines.push(`Hawaii GET: files ${getLabel(form.getFrequency).toLowerCase()} · income this year: ${getLabel(form.getHadIncome).toLowerCase()} · periodic returns filed: ${getLabel(form.getReturnsFiled).toLowerCase()}`);
     }
@@ -772,8 +782,8 @@ export default function PreparePage() {
     const getDeadlines = form.hasGet && getFreq ? nextGetDeadlines(new Date(), getFreq, 3) : [];
     const summaryText = buildSummaryText();
     const subject = `Tax readiness summary — ${form.primaryName || 'new client'} (${form.taxYear})`;
-    // mailto bodies over ~1,800 characters get cut off by some mail apps; the PDF carries the full version.
-    const mailBody = summaryText.length > 1800 ? summaryText.slice(0, 1750) + '\n\n[Shortened — full summary attached as PDF]' : summaryText;
+    // mailto can only carry text, never an attachment. Long summaries are shortened with an honest note.
+    const mailBody = buildMailBody(summaryText);
     const mailto = `mailto:${preparer.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailBody)}`;
     const pill = (primary: boolean): React.CSSProperties => ({
       background: primary ? '#B07F35' : 'transparent', color: primary ? '#FBF8F1' : '#2A241D',
@@ -887,6 +897,11 @@ export default function PreparePage() {
             <span style={{ color: '#B07F35' }}>Total reported</span>
             <span style={{ color: '#B07F35' }}>{fmt(t.grossIncome)}</span>
           </div>
+          {t.overlap1099K && (
+            <p style={{ background: '#FBF1DC', border: '1px solid #D9B66A', borderRadius: '10px', padding: '10px 14px', fontSize: '13px', color: '#6B4E12', lineHeight: 1.5, marginBottom: '0.5rem' }}>
+              <strong>Not reconciled.</strong> {OVERLAP_1099K_WARNING}
+            </p>
+          )}
           <p style={{ fontSize: '12px', color: '#8A7E70' }}>Totals of what you entered — not a tax calculation. Your preparer works out what you owe or get back.</p>
         </Card>
 
