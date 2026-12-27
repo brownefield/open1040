@@ -114,8 +114,11 @@ export function generateExplanations(
   nodes.push({
     lineItem: 'Total Federal Tax',
     value: calc.totalTax,
-    explanation: `Your total federal income tax is the sum of tax from each bracket: $${calc.totalTax.toLocaleString()}.`,
-    formula: 'Sum of tax from all applicable brackets',
+    explanation:
+      calc.taxMethod === 'tax_table'
+        ? `Your total federal income tax comes from the IRS Tax Table, which the IRS requires when taxable income is under $100,000: $${calc.totalTax.toLocaleString()}. The table works in $50 rows and whole dollars, so it can differ from the bracket amounts above by a few dollars.`
+        : `Your total federal income tax is the sum of tax from each bracket: $${calc.totalTax.toLocaleString()}.`,
+    formula: calc.taxMethod === 'tax_table' ? 'IRS Tax Table lookup' : 'Sum of tax from all applicable brackets',
   });
 
   // Withholding

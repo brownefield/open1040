@@ -138,6 +138,8 @@ export interface CalculationResult {
   standardDeduction: number;
   taxableIncome: number;
   taxByBracket: TaxBracketResult[];
+  /** How line 16 was figured: IRS Tax Table (under $100,000) or the worksheet. */
+  taxMethod?: 'tax_table' | 'tax_computation_worksheet';
   totalTax: number;
   totalWithheld: number;
   refundOrOwed: number; // positive = refund, negative = owed

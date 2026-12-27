@@ -134,7 +134,8 @@ export function W2Upload({ onFieldsExtracted, w2Index }: W2UploadProps) {
             Drag & drop or click · JPG, PNG, WebP · Max 10MB
           </p>
           <p className="text-xs text-navy-300 mt-2">
-            Your image is processed in your browser. Nothing is uploaded to a server.
+            Your image is read in your browser. It is only sent to a server if you choose the
+            optional Enhanced Reader in a later step.
           </p>
         </div>
 
@@ -201,7 +202,7 @@ export function W2Upload({ onFieldsExtracted, w2Index }: W2UploadProps) {
           <p className="text-xs text-navy-500 mb-3">
             This uses an AI service (Claude by Anthropic) to read your W-2 more accurately.
             Your W-2 image will be sent to Anthropic&apos;s servers for processing.
-            Anthropic does not store or use your image after processing.
+            We don&apos;t save the image. Anthropic handles it under its own terms and privacy policy.
           </p>
           <div className="flex gap-3">
             <button onClick={handleEnhancedReader} className="btn-primary text-sm">

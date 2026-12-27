@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computeTaxByBrackets, calculate2025, STANDARD_DEDUCTION } from '@/rules/2025';
+import { computeTaxByBrackets, computeTaxFromTable, computeTax, taxTableRow, calculate2025, STANDARD_DEDUCTION } from '@/rules/2025';
 import type { NormalizedReturnData } from '@/domain/types';
 
 describe('2025 Tax Brackets — Single Filer', () => {
@@ -120,5 +120,62 @@ describe('calculate2025 — Full Pipeline', () => {
     expect(result.taxableIncome).toBe(0);
     expect(result.totalTax).toBe(0);
     expect(result.refundOrOwed).toBe(500); // full withholding refunded
+  });
+});
+
+// Every expected value below is the printed Single column of the 2025 Tax Table
+// in IRS Publication 1040 (2025), https://www.irs.gov/pub/irs-prior/p1040--2025.pdf
+describe('2025 IRS Tax Table — Single Filer', () => {
+  const printedRows: [number, number][] = [
+    // [a taxable income inside the row, tax printed for the row]
+    [0, 0], // 0-5
+    [5, 1], // 5-15
+    [20, 2], // 15-25
+    [25, 4], // 25-50
+    [74, 6], // 50-75
+    [2_980, 299], // 2,975-3,000
+    [3_000, 303], // 3,000-3,050
+    [11_925, 1_193], // 11,900-11,950 (row straddles the 10%/12% line)
+    [14_250, 1_475], // 14,250-14,300
+    [24_250, 2_675], // 24,250-24,300
+    [24_299.99, 2_675],
+    [39_450, 4_499], // 39,450-39,500
+    [48_475, 5_579], // 48,450-48,500 (row straddles the 12%/22% line)
+  ];
+
+  it.each(printedRows)('taxable income %d gives the printed tax %d', (income, tax) => {
+    expect(computeTaxFromTable(income, 'single')).toBe(tax);
+  });
+
+  it('finds the right row widths', () => {
+    expect(taxTableRow(2_999)).toEqual([2_975, 3_000]);
+    expect(taxTableRow(3_000)).toEqual([3_000, 3_050]);
+    expect(taxTableRow(99_999)).toEqual([99_950, 100_000]);
+  });
+
+  it('uses the Tax Table under $100,000 and the worksheet at $100,000', () => {
+    expect(computeTax(99_999, 'single').method).toBe('tax_table');
+    expect(computeTax(100_000, 'single').method).toBe('tax_computation_worksheet');
+    // Worksheet at $100,000: 1,192.50 + 4,386 + (100,000 - 48,475) x 22% = 16,914
+    expect(computeTax(100_000, 'single').total).toBeCloseTo(16_914, 2);
+  });
+
+  it('matches the audit case: $40,000 wages, $3,000 withheld gives $2,675 tax and a $325 refund', () => {
+    const result = calculate2025({
+      filingYear: 2025,
+      filingStatus: 'single',
+      totalWages: 40_000,
+      totalInterestIncome: 0,
+      totalIncome: 40_000,
+      totalFederalWithheld: 3_000,
+      standardDeduction: STANDARD_DEDUCTION.single,
+      taxableIncome: 24_250,
+      w2Count: 1,
+      interestCount: 0,
+    });
+    expect(result.taxableIncome).toBe(24_250);
+    expect(result.totalTax).toBe(2_675);
+    expect(result.refundOrOwed).toBe(325);
+    expect(result.taxMethod).toBe('tax_table');
   });
 });

@@ -2,14 +2,30 @@ import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import './globals.css';
 
+const SITE_DESCRIPTION =
+  'Check what you have, what you’re missing, and what to do next — then file with software or a professional when you’re ready. Free readiness tools from Brownefield Holdings.';
+
 export const metadata: Metadata = {
+  metadataBase: new URL('https://taxclarity.io'),
   title: {
     default: 'TaxClarity — Know Before You File',
     template: '%s | TaxClarity',
   },
-  description:
-    'Check what you have, what you’re missing, and what to do next — then file with software or a professional when you’re ready. Free readiness tools from Brownefield Holdings.',
-  robots: 'index, follow',
+  description: SITE_DESCRIPTION,
+  // No site-wide `robots` here: pages are indexable by default, and a site-wide
+  // "index, follow" was also printed on 404 pages next to their own "noindex".
+  openGraph: {
+    type: 'website',
+    siteName: 'TaxClarity',
+    title: 'TaxClarity — Know Before You File',
+    description: SITE_DESCRIPTION,
+    url: 'https://taxclarity.io',
+  },
+  twitter: {
+    card: 'summary',
+    title: 'TaxClarity — Know Before You File',
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export const viewport: Viewport = {

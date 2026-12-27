@@ -9,6 +9,7 @@
 // ============================================================
 
 import { NextRequest, NextResponse } from 'next/server';
+import { ENHANCED_READER_MODEL } from '@/services/ocr/model';
 
 const EXTRACTION_PROMPT = `You are a precise document reader. Extract the following fields from this W-2 tax form image.
 
@@ -70,7 +71,7 @@ export async function POST(request: NextRequest) {
         'anthropic-version': '2023-06-01',
       },
       body: JSON.stringify({
-        model: 'claude-sonnet-4-20250514',
+        model: ENHANCED_READER_MODEL,
         max_tokens: 1024,
         messages: [
           {

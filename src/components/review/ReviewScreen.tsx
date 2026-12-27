@@ -72,7 +72,11 @@ export function ReviewScreen({ summary, onAcknowledge, onGoBack }: ReviewScreenP
               sub={`on ${formatCurrency(b.taxableInBracket)}`}
             />
           ))}
-          <SummaryRow label="Total Federal Tax" value={formatCurrency(calc.totalTax)} bold />
+          <SummaryRow
+            label={calc.taxMethod === 'tax_table' ? 'Total Federal Tax (IRS Tax Table)' : 'Total Federal Tax'}
+            value={formatCurrency(calc.totalTax)}
+            bold
+          />
           <div className="border-t border-navy-100 my-2" role="separator" />
           <SummaryRow label="Federal Tax Withheld (from W-2s)" value={formatCurrency(calc.totalWithheld)} />
           <SummaryRow
